@@ -20,10 +20,21 @@ android {
         disable 'ExpiredTargetSdkVersion'
     }
 
+    // 云编译用签名配置，直接产出已签名 APK（仅供模块分发，非发布密钥）
+    signingConfigs {
+        ci {
+            storeFile file('module.jks')
+            storePassword 'android'
+            keyAlias 'module'
+            keyPassword 'android'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.ci
         }
     }
 

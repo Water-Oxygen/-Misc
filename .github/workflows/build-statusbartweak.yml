@@ -58,20 +58,14 @@ jobs:
         working-directory: StatusBarTweak
         run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Sign APK
+      # assembleRelease 已使用 app/module.jks 签名，直接取签名产物
+      - name: Collect signed APK
         run: |
-          UNSIGNED=StatusBarTweak/app/build/outputs/apk/release/app-release-unsigned.apk
+          SIGNED=$(ls StatusBarTweak/app/build/outputs/apk/release/app-release*.apk | head -1)
+          echo "SIGNED=$SIGNED"
           mkdir -p artifacts
-          keytool -genkeypair \
-            -keystore /tmp/module.jks \
-            -storepass android -keypass android \
-            -alias module -dname "CN=StatusBarTweak,O=Misc,C=CN" \
-            -validity 10000 > /dev/null 2>&1
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
-            --ks /tmp/module.jks \
-            --ks-pass pass:android --key-pass pass:android \
-            --out artifacts/StatusBarTweak-v1.0.apk "$UNSIGNED"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify artifacts/StatusBarTweak-v1.0.apk
+          cp "$SIGNED" artifacts/StatusBarTweak-v1.0.apk
+          ls -l artifacts/StatusBarTweak-v1.0.apk
 
       - name: Commit signed APK back to repo
         run: |
