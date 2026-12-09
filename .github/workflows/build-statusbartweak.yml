@@ -1,0 +1,65 @@
+name: Build StatusBarTweak (Android 9 LSPosed)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'StatusBarTweak/**'
+      - '.github/workflows/build-statusbartweak.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform 34 and build-tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle 8.4
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
+
+      - name: Build release APK
+        working-directory: StatusBarTweak
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Sign APK
+        run: |
+          UNSIGNED=StatusBarTweak/app/build/outputs/apk/release/app-release-unsigned.apk
+          mkdir -p artifacts
+          keytool -genkeypair \
+            -keystore /tmp/module.jks \
+            -storepass android -keypass android \
+            -alias module -dname "CN=StatusBarTweak,O=Misc,C=CN" \
+            -validity 10000 > /dev/null 2>&1
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
+            --ks /tmp/module.jks \
+            --ks-pass pass:android --key-pass pass:android \
+            --out artifacts/StatusBarTweak-v1.0.apk "$UNSIGNED"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify artifacts/StatusBarTweak-v1.0.apk
+
+      - name: Commit signed APK back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/
+          git commit -m "chore(ci): upload built StatusBarTweak APK" || echo "No changes to commit"
+          git push

@@ -1,0 +1,2 @@
+-keep class com.hooksysui.statustweak.** { *; }
+-dontwarn de.robv.android.xposed.**

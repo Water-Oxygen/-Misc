@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">状态栏调整</string>
+    <string name="xposed_desc">类原生 Android 9：调整状态栏边距、高度与图标显隐（Hook SystemUI）</string>
+
+    <string-array name="xposed_scope">
+        <item>com.android.systemui</item>
+    </string-array>
+
+    <string name="section_padding">边距调整（dp）</string>
+    <string name="enable_padding">启用边距调整</string>
+    <string name="padding_left">左边距</string>
+    <string name="padding_right">右边距</string>
+    <string name="padding_top">上边距</string>
+    <string name="padding_bottom">下边距</string>
+
+    <string name="section_height">状态栏高度（dp）</string>
+    <string name="enable_height">启用高度调整</string>
+    <string name="height_default">28</string>
+
+    <string name="section_icons">图标显隐</string>
+    <string name="enable_icons">启用图标控制</string>
+    <string name="icon_mode_black">黑名单：隐藏勾选的图标</string>
+    <string name="icon_mode_white">白名单：只显示勾选的图标</string>
+    <string name="icon_custom_hint">自定义槽位（逗号分隔，如 hotspot,nfc）</string>
+    <string name="icon_note">电池与时钟不在 slot 体系中，单独通过视图 id 隐藏</string>
+
+    <string name="save">保存设置</string>
+    <string name="restart_sysui">重启 SystemUI</string>
+    <string name="saved">已保存，重启 SystemUI 后生效（或点下方按钮）</string>
+    <string name="need_root">需要 root 权限才能重启 SystemUI</string>
+    <string name="restart_ok">已重启 SystemUI</string>
+</resources>

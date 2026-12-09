@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        // Xposed API (de.robv.android.xposed:api:82) 托管在 Xposed 官方仓库
+        maven { url 'https://api.xposed.info/' }
+    }
+}
+rootProject.name = 'StatusBarTweak'
+include ':app'
